@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Ledger | Amazon Ads</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#172822;background:#f5f7f4;--green:#175b42;--line:#dfe7e0;--muted:#52645a}*{box-sizing:border-box}body{margin:0}header{height:72px;padding:0 32px;background:#172f26;color:white;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}.mark{background:#c9f1da;color:#16382a;border-radius:10px;padding:7px 10px}header small{color:#c6d9ce}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 72px)}aside{padding:26px 18px;border-right:1px solid var(--line);background:#fff}main{padding:34px clamp(16px,3vw,42px);min-width:0}.overline{font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:8px 0}h2{font-size:19px;margin:0}.muted,p{color:var(--muted)}p{line-height:1.55;margin:8px 0 0}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;color:#18352a;padding:9px 13px;font-weight:650}button:hover{background:#eaf3ed}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#10462f}button:focus-visible,input:focus-visible{outline:2px solid #288464;outline-offset:2px}.wide{width:100%;margin:12px 0}.nav{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}.current{background:#e5f2e9;border-color:#bed9c9}.sub{padding-left:16px;margin-bottom:14px}.sub button{font-size:14px}.mast,.history,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mast,.history{justify-content:space-between}.history{margin:28px 0 14px}.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #182f2410;overflow:hidden;margin-bottom:16px}.empty{padding:32px;margin-top:25px}.week{display:grid;grid-template-columns:155px minmax(0,1fr)}.date{background:#eaf2ec;padding:19px;border-right:1px solid var(--line)}.date strong{display:block;margin-top:8px;font-size:17px}.scroll{overflow:auto}.scroll:focus-visible{outline:2px solid #288464;outline-offset:-2px}table{width:100%;min-width:1160px;border-collapse:collapse;text-align:left}th,td{padding:10px 8px;border-bottom:1px solid #ecf0ed}thead th{background:#f9fbf9;color:#43564b;font-size:14px;white-space:nowrap}tbody th{font-size:14px;min-width:137px;padding-left:14px}tbody tr:last-child>*{border-bottom:0}td input{width:100%;min-width:72px;max-width:115px;border:1px solid #dce5de;border-radius:6px;padding:7px 5px;color:#20372b;background:white;font-variant-numeric:tabular-nums}td input.up{background:#ffeded;color:#a31823;border-color:#e19ba2;font-weight:750}.legend{font-size:14px;color:#8b262d}.status{margin-top:12px;font-size:14px;min-height:24px}dialog{width:min(440px,calc(100% - 30px));padding:24px;border:1px solid var(--line);border-radius:16px;color:inherit;box-shadow:0 20px 80px #10221944}dialog::backdrop{background:#122a21a0}dialog label{display:block;margin-top:14px;font-weight:650}dialog input{display:block;width:100%;padding:9px;margin-top:4px;border:1px solid #c5d3c9;border-radius:7px}dialog .actions{justify-content:flex-end;margin-top:18px}.error{color:#a31823} @media(max-width:700px){header{padding:0 16px}header small{display:none}.layout{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}main{padding-top:24px}.week{grid-template-columns:minmax(0,1fr)}.date{border-right:0;border-bottom:1px solid var(--line)}}
+.nav-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
+.rename{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:#536b5e}
+.rename:hover,.rename:focus-visible{background:#e5f2e9;border-color:#bed9c9;color:var(--green)}
+.rename svg{width:16px;height:16px;pointer-events:none}.disclosure{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.disclosure span:first-child{min-width:0}.disclosure span:last-child{flex:none;color:var(--muted)}
+.date .import{margin-top:14px;padding:7px 9px;font-size:13px}
+.date .import-note{margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+.date .import-note:empty{display:none}
+.derived{background:#f1f7f3;color:#244f3e}
+td output{display:block;min-width:75px;padding:7px 5px;border-radius:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td output.up{background:#ffeded;color:#a31823;font-weight:750}
+td input.good,td output.good{background:#e3f4e9;color:#155b36;font-weight:750}
+td input.good{border-color:#a3cdb3}
+
+:root{background:#f3f7f5;--line:#dbe6e0;--green:#12674d;--muted:#50695e}
+header{background:#112f27;box-shadow:0 1px 0 #ffffff15 inset}.brand{letter-spacing:-.035em}.mark{background:#b9f2d4}
+aside{background:#fbfdfb}.nav{border-color:transparent;background:transparent}
+.nav.current{background:#e3f3eb;color:#12533e}.nav:hover{background:#e9f3ed}
+.nav-row{margin:2px 0}.sub{margin-bottom:0;padding-left:16px;min-height:0;overflow:hidden}
+.campaign-fold{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-5px);transition:grid-template-rows .32s cubic-bezier(.22,.8,.32,1),opacity .24s ease,transform .30s ease}
+.campaign-fold.expanded{grid-template-rows:1fr;opacity:1;transform:translateY(0)}
+.disclosure span:last-child{transition:transform .28s ease}.disclosure[aria-expanded=true] span:last-child{transform:rotate(90deg)}
+.mast{background:linear-gradient(112deg,#fff 5%,#e4f5eb 100%);border:1px solid #d8e9df;border-radius:20px;padding:clamp(18px,3vw,34px);box-shadow:0 8px 26px #17372b09}
+.mast h1{margin-bottom:0;overflow-wrap:anywhere}.mast>div:first-child{min-width:0}.history{align-items:baseline}
+.panel{box-shadow:0 6px 20px #17372b09}.date{background:#ebf5ef}.date .import{background:#fff}.scroll thead th{background:#f2f7f4}.scroll tbody tr:nth-child(even){background:#f9fcfa}
+.scroll tbody th{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 #e7eee9}
+@media(prefers-reduced-motion:reduce){.campaign-fold,.disclosure span:last-child{transition:none}}
+@media(max-width:480px){.mast .actions{width:100%}}
+
+.mast .export-button{border-color:#a9ccbc;background:#fff;color:#124b38}
+.mast .export-button:hover{background:#eaf7ef;border-color:#74a58e}
+.mast .export-button:disabled{cursor:wait;opacity:.65}
+.portfolio-summary{font-size:14px;margin-top:12px;color:#385c4c}
+.mast>.actions{align-self:center}
+.history .legend{max-width:610px;color:#52645a}
+/* Portfolio workspace */
+:root{background:#eef3ef;color:#192d28}
+header{height:70px;background:#132826;border-bottom:1px solid #ffffff21}
+.brand{font-size:21px}.mark{background:#c7f2a5;color:#19382b}
+header small{background:#ffffff0b;border:1px solid #ffffff24;border-radius:20px;padding:6px 12px}
+.layout{grid-template-columns:282px minmax(0,1fr);min-height:calc(100vh - 70px)}
+aside{background:#1b3430;border:0;padding:28px 16px}
+aside .overline{color:#b5c8bb;padding-left:8px}aside .primary{background:#c7f2a5;color:#153228;border-color:#c7f2a5}
+aside .primary:hover{background:#e0facb;border-color:#e0facb}aside button:focus-visible{outline-color:#c7f2a5}
+aside .nav,aside .rename,aside .disclosure span:last-child{color:#e1eee4}
+aside .nav:hover,aside .rename:hover,aside .rename:focus-visible{background:#2c4740;color:#fff;border-color:#405a4e}
+aside .nav.current{background:#385449;color:#e3facd;border-color:#506b5a}
+aside .sub{padding-left:13px;margin-left:4px;border-left:1px solid #496457}
+main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px;border:1px solid #d7e4db;padding-left:clamp(22px,3vw,36px)}
+.mast::before{content:'';position:absolute;inset:18px auto 18px 0;width:4px;border-radius:0 4px 4px 0;background:#6db589}
+.mast h1{color:#16342e}.portfolio-summary{font-weight:600;color:#4c665b}
+.history{margin-top:33px;margin-bottom:17px}.history h2{letter-spacing:-.025em;font-size:22px}
+.week{margin-bottom:19px}.week .date{background:#e6efe8}.date strong{font-size:16px;line-height:1.35}
+.scroll thead th{background:#edf4ef}.scroll tbody tr:hover{background:#f0f7f3}
+.empty{max-width:700px}.empty .wide{width:auto;margin:17px 0 0}
+@media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}aside{padding:16px}main{padding-top:16px}}
+
+.cloud-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cloud-bar span{color:#d2e3d6;font-size:13px}
+.cloud-bar button{font-size:13px;padding:6px 9px}.cloud-bar button[hidden]{display:none}
+.cloud-bar input{display:none}#cloud-dialog input{margin-top:5px}#cloud-dialog p{overflow-wrap:anywhere}
+@media(max-width:760px){header{height:auto;min-height:70px;flex-wrap:wrap;padding-block:10px}header small{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">▥</span> Placement Ledger</div><small>Amazon Ads · Weekly tracker</small><div class="cloud-bar" aria-label="Cloud storage">
+<span id="cloud-status" role="status">Browser storage</span>
+<button id="cloud-account" type="button" hidden>Sign in</button>
+<button id="cloud-migrate" type="button" hidden>Copy browser data</button>
+<button id="cloud-retry" type="button" hidden>Retry sync</button>
+<button id="cloud-reload" type="button" hidden>Load cloud copy</button>
+<button id="data-backup" type="button">Backup JSON</button>
+<button id="data-restore" type="button">Restore backup</button>
+<input id="data-file" type="file" accept=".json,application/json">
+</div></header>
+<div class="layout">
+<aside><div class="overline">Product portfolios</div><button id="new-product" class="wide primary" type="button">+ Add new product</button><nav id="nav" aria-label="Product portfolios and campaigns"></nav></aside>
+<main id="workspace"></main>
+</div>
+<dialog id="cloud-dialog" aria-labelledby="cloud-title"><form id="cloud-form">
+<h2 id="cloud-title">Sign in to Placement Ledger</h2>
+<label>Email<input name="email" type="email" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+<p id="cloud-error" class="error" role="alert"></p>
+<div class="actions"><button type="button" id="cloud-cancel">Cancel</button><button class="primary">Sign in</button></div>
+</form></dialog>
+<dialog id="dialog" aria-labelledby="dialog-title"><form id="form"><h2 id="dialog-title"></h2><div id="fields"></div><p id="error" class="error" role="alert"></p><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit"></button></div></form></dialog>
+<template id="table-template"><section class="week panel"><div class="date"><span class="overline">Week range</span><strong></strong></div><div class="scroll" tabindex="0" role="region"><table><thead><tr></tr></thead><tbody></tbody></table></div></section></template>
+<script>
+'use strict';
+const key = 'placement-ledger-v1';
+const byId = id => document.getElementById(id);
+const placements = ['Top of search (first page)', 'Rest of search', 'Product pages'];
+const performance = [
+  ['cvr', 'CVR'], ['ratio', 'Click to order ratio'], ['cpa', 'CPA'],
+  ['maxCpa', 'Max. CPA', 'any'], ['maxCpc', 'Max. CPC']
+];
+const metrics = [
+  ['bid', 'Bid', '0.01'], ['adjustment', 'Bid adjustment (%)', 'any'],
+  ['impressions', 'Impressions', '1'], ['clicks', 'Clicks', '1'],
+  ['ctr', 'CTR (%)', 'any'], ['cost', 'Total cost', 'any'],
+  ['cpc', 'CPC', 'any'], ['purchases', 'Purchases', '1'],
+  ['sales', 'Sales', 'any'], ['acos', 'ACOS (%)', 'any'], ['roas', 'ROAS', 'any']
+];
+let data = { products: [], selection: [] };
+let storageError = false;
+let cloudStorage = null;
+try {
+  const saved = localStorage.getItem(key);
+  if (saved) data = JSON.parse(saved);
+} catch { storageError = true; }
+
+const dialog = byId('dialog');
+const form = byId('form');
+const fields = byId('fields');
+let onSubmit;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(label, action, className) {
+  const node = element('button', label, className);
+  node.type = 'button';
+  node.addEventListener('click', action);
+  return node;
+}
+function save() {
+  try {
+    if (cloudStorage) return cloudStorage.save();
+    if (storageError) throw new Error('Storage unavailable');
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch { return false; }
+}
+function showStatus(saved) {
+  byId('status').textContent = saved ? 'Saved in this browser' : 'Changes could not be saved. Browser storage may be blocked or full.';
+}
+function select(product, campaign) {
+  data.selection = [product, campaign];
+  const saved = save();
+  render();
+  if (!saved) showStatus(false);
+}
+function promptFor(title, submitLabel, inputs, action) {
+  byId('dialog-title').textContent = title;
+  byId('submit').textContent = submitLabel;
+  byId('error').textContent = '';
+  fields.replaceChildren();
+  for (const [name, label, type, initialValue] of inputs) {
+    const wrapper = element('label', label);
+    const input = element('input');
+    input.name = name;
+    input.type = type;
+    input.required = true;
+    if (initialValue !== undefined) input.value = initialValue;
+    if (type === 'text') input.maxLength = 100;
+    wrapper.append(input);
+    fields.append(wrapper);
+  }
+  onSubmit = action;
+  dialog.showModal();
+  fields.querySelector('input').focus();
+}
+byId('cancel').onclick = () => dialog.close();
+form.onsubmit = event => {
+  event.preventDefault();
+  const error = onSubmit(new FormData(form));
+  if (error) { byId('error').textContent = error; return; }
+  dialog.close();
+};
+function renameEntry(entry, type) {
+  promptFor('Rename ' + type, 'Save name', [['name', 'Name', 'text', entry.name]], values => {
+    const name = values.get('name').trim();
+    if (!name) return 'Enter a name.';
+    entry.name = name;
+    const saved = save();
+    render();
+    showStatus(saved);
+  });
+}
+function renameButton(entry, type) {
+  const control = button('', () => renameEntry(entry, type), 'rename');
+  const label = 'Rename ' + type + ' ' + entry.name;
+  control.setAttribute('aria-label', label);
+  control.title = label;
+  control.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4M4 20l4.6-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg>';
+  return control;
+}
+function createProduct() {
+  promptFor('Add new product', 'Add product', [['name', 'Product name', 'text']], values => {
+    const name = values.get('name').trim();
+    if (!name) return 'Enter a product name.';
+    data.products.push({ name, campaigns: [], expanded: true });
+    select(data.products.length - 1);
+  });
+}
+function createCampaign(product, productIndex) {
+  promptFor('Add campaign', 'Add campaign', [['name', 'Campaign name', 'text']], values => {
+    const name = values.get('name').trim();
+    if (!name) return 'Enter a campaign name.';
+    product.expanded = true;
+    product.campaigns.push({ name, weeks: [] });
+    select(productIndex, product.campaigns.length - 1);
+    addWeek(product.campaigns.at(-1), true);
+  });
+}
+function addWeek(campaign, first = false) {
+  const open = () => promptFor(first ? 'Set first week date range' : 'Add week', 'Create weekly table', [
+    ['start', 'Week start', 'date'], ['end', 'Week end', 'date']
+  ], values => {
+    const start = values.get('start');
+    const end = values.get('end');
+    if (start > end) return 'The end date must be on or after the start date.';
+    if (campaign.weeks.some(week => start <= week.end && end >= week.start)) {
+      return 'Choose a date range that does not overlap an existing week.';
+    }
+    const previous = campaign.weeks.findLast(week => week.start < start);
+    const rows = placements.map((_, row) => ({
+      bid: previous?.rows[row].bid ?? '',
+      maxCpa: previous?.rows[row].maxCpa ?? ''
+    }));
+    campaign.weeks.push({ start, end, rows });
+    campaign.weeks.sort((a, b) => a.start.localeCompare(b.start));
+    const saved = save();
+    render();
+    showStatus(saved);
+  });
+  if (dialog.open) dialog.addEventListener('close', open, { once: true });
+  else open();
+}
+const format = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const displayDate = value => format.format(new Date(value + 'T00:00:00Z'));
+const dateRange = week => displayDate(week.start) + ' – ' + displayDate(week.end);
+const hasValue = value => typeof value === 'string' && value !== '';
+
+const numberOrNull = value => hasValue(value) ? Number(value) : null;
+function performanceValues(row) {
+  const clicks = numberOrNull(row.clicks);
+  const purchases = numberOrNull(row.purchases);
+  const cpc = numberOrNull(row.cpc);
+  const maxCpa = numberOrNull(row.maxCpa);
+  const ratio = clicks !== null && purchases > 0 ? clicks / purchases : null;
+  return {
+    cvr: clicks > 0 && purchases !== null ? 100 * (purchases / clicks) : null,
+    ratio,
+    cpa: ratio !== null && cpc !== null ? ratio * cpc : null,
+    maxCpc: ratio > 0 && maxCpa !== null ? maxCpa / ratio : null
+  };
+}
+const decimal = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 });
+const money = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
+function updatePerformance(campaign) {
+  for (const cell of document.querySelectorAll('[data-week]')) {
+    const { week, row, metric, label } = cell.dataset;
+    const current = campaign.weeks[week].rows[row];
+    const prior = campaign.weeks[Number(week) - 1]?.rows[row];
+    const value = performanceValues(current)[metric];
+    if (cell.tagName === 'OUTPUT') {
+      const formatter = metric === 'cpa' || metric === 'maxCpc' ? money : decimal;
+      cell.value = Number.isFinite(value) ? formatter.format(value) + (metric === 'cvr' ? '%' : '') : '–';
+    }
+    if (!['acos', 'purchases', 'cvr'].includes(metric)) continue;
+    const currentValue = metric === 'cvr' ? value : numberOrNull(current[metric]);
+    const priorValue = prior ? (metric === 'cvr' ? performanceValues(prior).cvr : numberOrNull(prior[metric])) : null;
+    const comparable = Number.isFinite(currentValue) && Number.isFinite(priorValue);
+    const higher = comparable && currentValue > priorValue;
+    const lower = comparable && currentValue < priorValue;
+    cell.classList.toggle('up', metric === 'acos' ? higher : lower);
+    cell.classList.toggle('good', metric !== 'acos' && higher);
+    const change = higher ? 'increased' : lower ? 'decreased' : '';
+    cell.title = change ? change + ' from the previous recorded week' : '';
+    cell.setAttribute('aria-label', label + (change ? ', ' + cell.title : ''));
+  }
+}
+function parsePercentage(value) {
+  const trimmed = value.trim();
+  if (!trimmed) return '';
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)\s*%?$/.test(trimmed)) return null;
+  const number = trimmed.replace(/%$/, '').trim();
+  return Number.isFinite(Number(number)) ? number : null;
+}
+function parseCsv(text) {
+  const records = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted && char === '"' && text[i + 1] === '"') {
+      cell += '"';
+      i++;
+    } else if (char === '"') {
+      quoted = !quoted;
+    } else if (!quoted && char === ',') {
+      row.push(cell);
+      cell = '';
+    } else if (!quoted && (char === '\r' || char === '\n')) {
+      if (char === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell);
+      if (row.some(value => value.trim())) records.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += char;
+    }
+  }
+  if (quoted) throw new Error('The CSV contains an unfinished quoted field.');
+  row.push(cell);
+  if (row.some(value => value.trim())) records.push(row);
+  return records;
+}
+function reportRows(text) {
+  const [header = [], ...records] = parseCsv(text.replace(/^\uFEFF/, ''));
+  const normalize = value => value.trim().toLowerCase();
+  const columns = header.map(value => normalize(value).replace(/\s*\([a-z]{3}\)$/, ''));
+  const placementColumn = columns.indexOf('placement name');
+  const importedMetrics = metrics.filter(([id]) => id !== 'bid').map(([id, label]) => {
+    const name = normalize(label).replace(/ \(%\)$/, '');
+    return [id, columns.indexOf(name)];
+  });
+  if (placementColumn < 0 || importedMetrics.some(([, column]) => column < 0)) {
+    throw new Error('Choose an Amazon Sponsored Products placement CSV with all metric columns.');
+  }
+  const aliases = [
+    ['placement_top', 'top of search (first page)', 'top of search'],
+    ['placement_rest_of_search', 'rest of search'],
+    ['placement_product_page', 'product pages', 'product page']
+  ];
+  return aliases.map((names, index) => {
+    const matches = records.filter(record => names.includes(normalize(record[placementColumn] ?? '')));
+    if (matches.length !== 1) {
+      throw new Error('Expected one row for ' + placements[index] + '. Export a report for a single campaign.');
+    }
+    const [record] = matches;
+    return Object.fromEntries(importedMetrics.map(([id, column]) => {
+      if (record[column] === undefined) throw new Error('A placement row is missing columns.');
+      const raw = record[column].trim();
+      if (!raw || /^(?:[-–—]|n\/a)$/i.test(raw)) return [id, ''];
+      const value = raw.replace(/,/g, '').replace(/^[$€£]\s*/, '').replace(/%$/, '').trim();
+      const number = Number(value);
+      if (!value || !Number.isFinite(number) || number < 0 ||
+          (['impressions', 'clicks', 'purchases'].includes(id) && !Number.isInteger(number))) {
+        throw new Error('Invalid ' + metrics.find(metric => metric[0] === id)[1] + ' for ' + placements[index] + '.');
+      }
+      const isRatio = (id === 'ctr' || id === 'acos') && !raw.endsWith('%');
+      return [id, isRatio ? String(Number((number * 100).toPrecision(15))) : String(number)];
+    }));
+  });
+}
+function addImportControl(card, week, range) {
+  const picker = element('input');
+  picker.type = 'file';
+  picker.accept = '.csv,text/csv';
+  picker.hidden = true;
+  const upload = button('Import CSV', () => picker.click(), 'import');
+  upload.setAttribute('aria-label', 'Import placement CSV for ' + range);
+  const note = element('p', '', 'import-note error');
+  note.setAttribute('role', 'alert');
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file) return;
+    upload.disabled = true;
+    note.textContent = '';
+    try {
+      const incoming = reportRows(await file.text());
+      const previousRows = week.rows;
+      week.rows = incoming.map((row, index) => ({
+        ...row,
+        bid: previousRows[index].bid ?? '',
+        maxCpa: previousRows[index].maxCpa ?? ''
+      }));
+      if (!save()) {
+        week.rows = previousRows;
+        throw new Error('Browser storage is unavailable or full. Import was not saved.');
+      }
+      render();
+      byId('status').textContent = 'Imported 3 placements for ' + range + '.';
+    } catch (error) {
+      note.textContent = error.message;
+    } finally {
+      upload.disabled = false;
+    }
+  });
+  card.querySelector('.date').append(upload, picker, note);
+}
+function weeklyTable(campaign, week, index) {
+  const card = byId('table-template').content.firstElementChild.cloneNode(true);
+  const range = dateRange(week);
+  card.querySelector('strong').textContent = range;
+  addImportControl(card, week, range);
+  card.querySelector('.scroll').setAttribute('aria-label', 'Placement metrics for ' + range);
+  for (const title of ['Placement name', ...[...performance, ...metrics].map(metric => metric[1])]) {
+    const th = element('th', title);
+    th.scope = 'col';
+    card.querySelector('thead tr').append(th);
+  }
+  placements.forEach((placement, row) => {
+    const tr = element('tr');
+    const th = element('th', placement);
+    th.scope = 'row';
+    tr.append(th);
+    for (const [id, label, step] of [...performance, ...metrics]) {
+      const td = element('td');
+      const accessibleLabel = placement + ', ' + label + ', ' + range;
+      const tracking = { week: index, row, metric: id, label: accessibleLabel };
+      if (!step) {
+        td.classList.add('derived');
+        const output = element('output');
+        output.setAttribute('aria-label', accessibleLabel);
+        Object.assign(output.dataset, tracking);
+        td.append(output);
+        tr.append(td);
+        continue;
+      }
+      const input = element('input');
+      const percentage = id === 'acos' || id === 'ctr';
+      if (percentage) {
+        input.type = 'text';
+        input.inputMode = 'decimal';
+      } else {
+        input.type = 'number';
+        input.min = '0';
+        input.step = step;
+      }
+      input.placeholder = '–';
+      const storedValue = () => week.rows[row][id] ?? '';
+      const displayValue = () => percentage && storedValue() !== '' ? storedValue() + '%' : storedValue();
+      input.value = displayValue();
+      input.setAttribute('aria-label', accessibleLabel);
+      if (id === 'acos' || id === 'purchases') Object.assign(input.dataset, tracking);
+      input.addEventListener('input', () => {
+        const value = percentage ? parsePercentage(input.value) : input.value;
+        const valid = input.validity.valid && value !== null;
+        input.setAttribute('aria-invalid', String(!valid));
+        if (!valid) {
+          byId('status').textContent = 'Enter a valid value for ' + label + '.';
+          return;
+        }
+        week.rows[row][id] = value;
+        showStatus(save());
+        if (['acos', 'purchases', 'clicks', 'cpc', 'maxCpa'].includes(id)) updatePerformance(campaign);
+      });
+      input.addEventListener('blur', () => {
+        if (percentage || !input.validity.valid) input.value = displayValue();
+        if (input.getAttribute('aria-invalid') === 'true') {
+          input.removeAttribute('aria-invalid');
+          byId('status').textContent = 'Invalid entry discarded. The last valid value was restored.';
+        }
+      });
+      td.append(input);
+      tr.append(td);
+    }
+    card.querySelector('tbody').append(tr);
+  });
+  return card;
+}
+const reportColumns = [...performance, ...metrics];
+const reportPercent = new Set(['adjustment', 'ctr', 'acos', 'cvr']);
+function reportValue(row, id) {
+  const computed = performanceValues(row);
+  const value = Object.hasOwn(computed, id) ? computed[id] : row[id];
+  if (value == null || value === '') return '–';
+  const formatter = id === 'cpa' || id === 'maxCpc' ? money : decimal;
+  const display = typeof value === 'number' ? formatter.format(value) : value;
+  return display + (reportPercent.has(id) ? '%' : '');
+}
+function portfolioPages(product) {
+  if (!product.campaigns.length) return [{campaign: null, weeks: []}];
+  return product.campaigns.flatMap(campaign => {
+    if (!campaign.weeks.length) return [{campaign, weeks: []}];
+    const weeks = [...campaign.weeks].sort((a, b) => a.start.localeCompare(b.start));
+    return Array.from({length: Math.ceil(weeks.length / 4)}, (_, index) => ({
+      campaign, weeks: weeks.slice(index * 4, index * 4 + 4)
+    }));
+  });
+}
+async function drawReportPage(product, page, index, total) {
+  const canvas = element('canvas');
+  const width = 1440;
+  const height = 1000;
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  function fill(color, x, y, w, h) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  function write(value, x, y, max, size = 15, color = '#172822', bold = false) {
+    ctx.fillStyle = color;
+    ctx.font = (bold ? '700 ' : '400 ') + size + 'px system-ui, sans-serif';
+    ctx.fillText(value, x, y, max);
+  }
+  fill('#ffffff', 0, 0, width, height);
+  fill('#142b29', 0, 0, width, 108);
+  write('PLACEMENT LEDGER  /  PORTFOLIO REPORT', 40, 34, 1350, 14, '#b6ecb3', true);
+  write(product.name, 40, 79, 1360, 33, '#ffffff', true);
+  write(page.campaign?.name ?? 'Campaigns', 40, 151, 1360, 25, '#142b29', true);
+  if (!page.weeks.length) {
+    write(page.campaign ? 'No recorded weeks.' : 'No campaigns in this portfolio.', 40, 195, 1360);
+  }
+  const headings = ['Placement', 'CVR', 'Click / order', 'CPA', 'Max. CPA', 'Max. CPC',
+    'Bid', 'Bid adj.', 'Impressions', 'Clicks', 'CTR', 'Total cost', 'CPC',
+    'Purchases', 'Sales', 'ACOS', 'ROAS'];
+  const tableWidth = 1360;
+  const placementWidth = 210;
+  const colWidth = (tableWidth - placementWidth) / reportColumns.length;
+  page.weeks.forEach((week, weekIndex) => {
+    const top = 178 + weekIndex * 186;
+    fill('#e8f2eb', 40, top, tableWidth, 33);
+    write(dateRange(week), 52, top + 22, tableWidth - 24, 16, '#173d34', true);
+    fill('#f3f6f4', 40, top + 33, tableWidth, 29);
+    headings.forEach((label, i) => {
+      const x = i ? 40 + placementWidth + (i - 1) * colWidth : 40;
+      write(label, x + 8, top + 53, (i ? colWidth : placementWidth) - 14, 12, '#38534b', true);
+    });
+    placements.forEach((placement, rowIndex) => {
+      const y = top + 62 + rowIndex * 31;
+      fill(rowIndex % 2 ? '#f8faf9' : '#ffffff', 40, y, tableWidth, 31);
+      fill('#dce7e0', 40, y + 30, tableWidth, 1);
+      write(placement, 48, y + 21, placementWidth - 16, 14, '#172822', true);
+      reportColumns.forEach(([id], i) => {
+        write(reportValue(week.rows[rowIndex], id), 48 + placementWidth + i * colWidth,
+          y + 21, colWidth - 14, 14);
+      });
+    });
+  });
+  fill('#dce7e0', 40, 949, 1360, 1);
+  write('Amazon Sponsored Products · Weekly placement data', 40, 974, 1180, 13, '#38534b');
+  write('Page ' + (index + 1) + ' of ' + total, 1270, 974, 130, 13, '#38534b');
+  const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .91));
+  if (!jpeg) throw new Error('The report page could not be generated.');
+  const result = {bytes: new Uint8Array(await jpeg.arrayBuffer()), width: canvas.width, height: canvas.height};
+  canvas.width = canvas.height = 1;
+  return result;
+}
+function buildPortfolioPdf(pages) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const offsets = [0];
+  let length = 0;
+  function append(piece) {
+    const bytes = typeof piece === 'string' ? encoder.encode(piece) : piece;
+    chunks.push(bytes);
+    length += bytes.length;
+  }
+  function object(id, ...parts) {
+    offsets[id] = length;
+    append(id + ' 0 obj\n');
+    parts.forEach(append);
+    append('\nendobj\n');
+  }
+  append('%PDF-1.4\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  const ids = pages.map((_, i) => 3 + i * 3);
+  object(2, '<< /Type /Pages /Count ' + ids.length + ' /Kids [' + ids.map(id => id + ' 0 R').join(' ') + '] >>');
+  pages.forEach((page, i) => {
+    const id = ids[i];
+    const instructions = 'q 864 0 0 600 0 0 cm /Report Do Q\n';
+    object(id, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 864 600] /Resources << /XObject << /Report ' +
+      (id + 1) + ' 0 R >> >> /Contents ' + (id + 2) + ' 0 R >>');
+    object(id + 1, '<< /Type /XObject /Subtype /Image /Width ' + page.width + ' /Height ' + page.height +
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + page.bytes.length + ' >>\nstream\n',
+      page.bytes, '\nendstream');
+    object(id + 2, '<< /Length ' + instructions.length + ' >>\nstream\n' + instructions + 'endstream');
+  });
+  const start = length;
+  append('xref\n0 ' + offsets.length + '\n0000000000 65535 f \n');
+  for (const offset of offsets.slice(1)) append(String(offset).padStart(10, '0') + ' 00000 n \n');
+  append('trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + start + '\n%%EOF\n');
+  return new Blob(chunks, {type:'application/pdf'});
+}
+async function downloadPortfolio(product, control) {
+  control.disabled = true;
+  const status = byId('status');
+  status.textContent = 'Preparing the portfolio PDF…';
+  try {
+    const snapshot = structuredClone(product);
+    const plan = portfolioPages(snapshot);
+    const pages = [];
+    for (const [i, page] of plan.entries()) {
+      pages.push(await drawReportPage(snapshot, page, i, plan.length));
+    }
+    const url = URL.createObjectURL(buildPortfolioPdf(pages));
+    const link = element('a');
+    link.href = url;
+    const name = snapshot.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '-').trim() || 'portfolio';
+    link.download = name + '-weekly-campaigns.pdf';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = 'Portfolio PDF downloaded.';
+  } catch {
+    status.textContent = 'Could not generate the portfolio PDF. Try downloading it again.';
+  } finally {
+    control.disabled = false;
+  }
+}
+function render() {
+  const [productIndex, campaignIndex] = data.selection;
+  const product = data.products[productIndex];
+  const campaign = product?.campaigns[campaignIndex];
+  const nav = byId('nav');
+  nav.replaceChildren();
+  data.products.forEach((item, index) => {
+    const active = index === productIndex;
+    const sub = element('div', undefined, 'sub');
+    const fold = element('div', undefined, 'campaign-fold');
+    fold.id = 'campaigns-' + index;
+    fold.append(sub);
+    const toggle = button('', () => {
+      item.expanded = !(item.expanded ?? active);
+      updateDisclosure();
+      showStatus(save());
+    }, 'nav disclosure' + (active ? ' current' : ''));
+    const indicator = element('span');
+    indicator.setAttribute('aria-hidden', 'true');
+    toggle.append(element('span', item.name), indicator);
+    toggle.setAttribute('aria-controls', fold.id);
+    function updateDisclosure() {
+      const expanded = item.expanded ?? active;
+      fold.classList.toggle('expanded', expanded);
+      fold.inert = !expanded;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      indicator.textContent = '▸';
+    }
+    updateDisclosure();
+    const productRow = element('div', undefined, 'nav-row');
+    productRow.append(toggle, renameButton(item, 'product'));
+    nav.append(productRow);
+    item.campaigns.forEach((entry, position) => {
+      const selected = active && position === campaignIndex;
+      const link = button(entry.name, () => select(index, position), 'nav' + (selected ? ' current' : ''));
+      if (selected) link.setAttribute('aria-current', 'true');
+      const campaignRow = element('div', undefined, 'nav-row');
+      campaignRow.append(link, renameButton(entry, 'campaign'));
+      sub.append(campaignRow);
+    });
+    sub.append(button('+ Add campaign', () => createCampaign(item, index), 'nav'));
+    if (!active) {
+      const exportButton = button('Download portfolio PDF', () => downloadPortfolio(item, exportButton), 'nav');
+      exportButton.setAttribute('aria-label', 'Download portfolio PDF for ' + item.name);
+      sub.append(exportButton);
+    }
+    nav.append(fold);
+  });
+  const main = byId('workspace');
+  main.replaceChildren();
+  const mast = element('div', undefined, 'mast');
+  const title = element('div');
+  title.append(element('div', campaign ? product.name : 'Amazon Ads', 'overline'),
+    element('h1', campaign?.name ?? product?.name ?? 'Campaign workspace'));
+  mast.append(title);
+  if (product) {
+    const actions = element('div', undefined, 'actions');
+    const exportButton = button('Download portfolio PDF', () => downloadPortfolio(product, exportButton), 'export-button');
+    actions.append(exportButton);
+    if (campaign) actions.append(button('+ Add week', () => addWeek(campaign), 'primary'));
+    else actions.append(button('+ Add campaign', () => createCampaign(product, productIndex), 'primary'));
+    mast.append(actions);
+    const weeks = product.campaigns.reduce((count, item) => count + item.weeks.length, 0);
+    title.append(element('p', product.campaigns.length + ' campaigns · ' + weeks + ' weekly records', 'portfolio-summary'));
+  }
+  main.append(mast);
+  if (!campaign || !campaign.weeks.length) {
+    const empty = element('section', undefined, 'panel empty');
+    empty.append(element('h2', campaign ? 'Record your first week' : product ? 'Campaigns' : 'Create your first product portfolio'));
+    if (!product) empty.append(element('p', 'Group campaigns by product and compare placement performance week by week.'),
+      button('+ Add new product', createProduct, 'wide primary'));
+    else if (!campaign) {
+      empty.append(element('p', product.campaigns.length ? 'Select a campaign to view its weekly tables.' : 'Add a campaign to start recording weekly metrics.'));
+ 
+    } else empty.append(element('p', 'Enter the date range to open a table for all three placements.'));
+    main.append(empty);
+  } else {
+    const heading = element('div', undefined, 'history');
+    heading.append(element('h2', 'Weekly performance'), element('span', 'Compared with the previous week for each placement. Red marks higher ACOS or lower CVR or purchases. Green marks higher CVR or purchases.', 'legend'));
+    main.append(heading);
+    for (let index = 0; index < campaign.weeks.length; index++) {
+      main.append(weeklyTable(campaign, campaign.weeks[index], index));
+    }
+    updatePerformance(campaign);
+  }
+  const status = element('div', storageError ? 'Browser storage is unavailable.' : 'Data stays in this browser.', 'status muted');
+  status.id = 'status';
+  status.setAttribute('role', 'status');
+  main.append(status);
+}
+byId('new-product').onclick = createProduct;
+window.placementLedger = {
+  getData: () => data,
+  useData(next, storage = null) {
+    data = next;
+    cloudStorage = storage;
+    render();
+  },
+  save
+};
+render();
+</script>
+<script type="module" src="./cloud.js"></script>
+</body>
+</html>
