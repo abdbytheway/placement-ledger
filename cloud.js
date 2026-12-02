@@ -1,16 +1,13 @@
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig } from './firebase-config.js?v=20261202-backup';
 
 const ledger = window.placementLedger;
-let guest = ledger.getData();
 const id = name => document.getElementById(name);
 const status = id('cloud-status');
 const account = id('cloud-account');
-const migrate = id('cloud-migrate');
 const retry = id('cloud-retry');
 const reload = id('cloud-reload');
 const restore = id('data-restore');
 const picker = id('data-file');
-const login = id('cloud-form');
 const encoder = new TextEncoder();
 const payloadLimit = 950 * 1024;
 let session = null;
@@ -66,12 +63,7 @@ picker.onchange = async () => {
     if (ledger.getData().products.length && !confirm('Replace this workspace with the backup? Download a backup first if you need to keep its current data.')) return;
     const old = ledger.getData();
     ledger.useData(next, current);
-    if (ledger.save()) {
-      if (!current) {
-        guest = next;
-        status.textContent = 'Backup restored in this browser';
-      }
-    } else {
+    if (!ledger.save()) {
       ledger.useData(old, current);
       status.textContent = 'The backup could not be saved.';
     }
@@ -87,11 +79,10 @@ function setBusy(busy) {
   restore.disabled = busy;
   id('data-backup').disabled = busy;
 }
-function show(message, {failed = false, conflict = false, migration = false} = {}) {
+function show(message, {failed = false, conflict = false} = {}) {
   status.textContent = message;
   retry.hidden = !failed;
   reload.hidden = !conflict;
-  migrate.hidden = !migration;
 }
 function openSession(user, db, api) {
   const cacheKey = 'placement-ledger-cloud:' + firebaseConfig.projectId + ':' + user.uid;
@@ -167,7 +158,7 @@ function openSession(user, db, api) {
         baseline = renderPayload(record?.payload ?? null, cached?.selection);
         changed = conflicted = false;
         remember(baseline, false);
-        show(record ? 'Saved to Firebase' : 'Firebase ready', {migration: !record && guest.products.length > 0});
+        show(record ? 'Saved to Firebase' : 'Firebase ready');
       }
     },
     save() {
@@ -190,7 +181,6 @@ function openSession(user, db, api) {
 
 const googleButton = id('google-login');
 const switchAccount = id('switch-account');
-const migration = id('migration');
 
 function loginMessage(message, error = false) {
   const node = id('login-message');
@@ -207,8 +197,7 @@ function googleError(error) {
     'auth/popup-blocked': 'Allow pop-ups for this site and try again.',
     'auth/unauthorized-domain': 'Add this site’s hostname to Firebase Authentication → Settings → Authorized domains.',
     'auth/operation-not-allowed': 'Enable Google under Firebase Authentication → Sign-in method.',
-    'auth/account-exists-with-different-credential': 'Use the existing account option below to connect Google to your saved ledger.',
-    'auth/credential-already-in-use': 'This Google account belongs to a different Firebase user. Your existing ledger has not changed.'
+    'auth/account-exists-with-different-credential': 'Choose a Google account that can sign in to this Firebase project.',
   };
   return messages[error.code] ?? 'Google sign-in failed. Try again.';
 }
@@ -239,12 +228,10 @@ async function connect() {
       showWorkspace(false);
       ledger.useData({products:[], selection:[]});
       setBusy(false);
-      const needsLink = user && !hasGoogle(user);
-      id('google-label').textContent = needsLink ? 'Connect Google account' : 'Continue with Google';
+      id('google-label').textContent = 'Continue with Google';
       switchAccount.hidden = !user;
-      migration.hidden = Boolean(user);
-      if (!user || needsLink) {
-        loginMessage(needsLink ? 'Existing account verified. Connect Google to keep the same ledger.' : '');
+      if (!user || !hasGoogle(user)) {
+        loginMessage('');
         googleButton.disabled = false;
         return;
       }
@@ -257,8 +244,9 @@ async function connect() {
         await current.load();
         if (operation !== generation) return;
         showWorkspace(true);
-      } catch {
+      } catch (error) {
         if (operation !== generation) return;
+        console.error('Placement Ledger Firestore load failed', error);
         session = null;
         loginMessage('Your Firebase ledger could not load. Check the Firestore rules and try again.', true);
         googleButton.disabled = false;
@@ -282,36 +270,13 @@ async function connect() {
         const user = auth.currentUser;
         if (user && hasGoogle(user)) await updateAccount(user);
         else {
-          const result = user ? await authApi.linkWithPopup(user, provider) : await authApi.signInWithPopup(auth, provider);
+          if (user) await authApi.signOut(auth);
+          const result = await authApi.signInWithPopup(auth, provider);
           await updateAccount(result.user);
         }
       } catch (error) {
         loginMessage(googleError(error), true);
-        if (error.code === 'auth/account-exists-with-different-credential') migration.open = true;
         googleButton.disabled = false;
-      }
-    };
-    login.onsubmit = async event => {
-      event.preventDefault();
-      const fields = new FormData(login);
-      const submit = login.querySelector('button.primary');
-      submit.disabled = true;
-      loginMessage('');
-      try {
-        const result = await authApi.signInWithEmailAndPassword(auth, fields.get('email'), fields.get('password'));
-        login.reset();
-        await updateAccount(result.user);
-      } catch {
-        loginMessage('Could not verify the existing account. Check your email and password.', true);
-      } finally { submit.disabled = false; }
-    };
-    migrate.onclick = () => {
-      if (!session || !guest.products.length || ledger.getData().products.length) return;
-      const current = session;
-      ledger.useData(structuredClone(guest), current);
-      if (!ledger.save()) {
-        ledger.useData({products:[], selection:[]}, current);
-        show('Could not copy browser data.', {migration:true});
       }
     };
     retry.onclick = () => session?.sync();
@@ -320,8 +285,9 @@ async function connect() {
       try { await session.load(true); }
       catch { show('The cloud copy could not be loaded.', {conflict:true}); }
     };
-  } catch {
-    loginMessage('Firebase could not connect. Refresh the page to try again.', true);
+  } catch (error) {
+    console.error('Placement Ledger Firebase startup failed', error);
+    loginMessage('Firebase did not initialize. Check your connection and reload the page.', true);
   }
 }
 connect();
