@@ -78,9 +78,40 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
 .login-meter i:nth-child(1){--bar:26%;--delay:.18s}.login-meter i:nth-child(2){--bar:40%;--delay:.24s}.login-meter i:nth-child(3){--bar:35%;--delay:.30s}.login-meter i:nth-child(4){--bar:57%;--delay:.36s}.login-meter i:nth-child(5){--bar:49%;--delay:.42s}.login-meter i:nth-child(6){--bar:71%;--delay:.48s}.login-meter i:nth-child(7){--bar:65%;--delay:.54s}.login-meter i:nth-child(8){--bar:91%;--delay:.60s}
 .login-orbit{position:absolute;width:440px;aspect-ratio:1;border-radius:50%;border:1px solid #b3e8ba27;box-shadow:0 0 0 44px #b3e8ba16,0 0 0 90px #b3e8ba0a;right:-160px;bottom:-260px;animation:login-drift 9s ease-in-out infinite alternate}
 @keyframes login-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}@keyframes meter-grow{from{opacity:0;transform:scaleY(.1)}to{opacity:.8;transform:scaleY(1)}}@keyframes login-drift{to{transform:translate(-24px,-30px) scale(1.12)}}
-.nav-row{grid-template-columns:minmax(0,1fr) 32px 32px;gap:2px}.delete-entry:hover,.delete-entry:focus-visible{background:#653a3c!important;color:#ffe6e4!important;border-color:#855357!important}
+.nav-row{grid-template-columns:minmax(0,1fr) 32px 32px;gap:2px}
 @media(max-width:750px){.login-screen{grid-template-columns:minmax(0,1fr)}.login-hero{min-height:auto;gap:20px;padding:24px}.login-display{font-size:2.3rem}.login-copy p:last-child{margin:0}.login-visual{height:58px}.login-panel{padding:22px 16px 32px}}
 @media(prefers-reduced-motion:reduce){.login-card,.login-copy,.login-meter i,.login-orbit{animation:none}}
+
+:root{--button-green:#c7f2a5;--button-ink:#153228}
+button,button.primary,
+aside :is(button.primary,.nav,.rename),
+.mast .export-button,.date .import {
+  background:var(--button-green);
+  color:var(--button-ink);
+  border-color:var(--button-green);
+}
+button:hover,button.primary:hover,
+aside :is(button.primary,.nav,.rename):hover,
+aside .rename:focus-visible,
+.mast .export-button:hover,.date .import:hover {
+  background:var(--button-green);
+  color:var(--button-ink);
+  border-color:#78a866;
+  filter:brightness(.96);
+}
+aside .nav.current {
+  background:var(--button-green);
+  color:var(--button-ink);
+  border-color:#89bf72;
+  box-shadow:inset 3px 0 #407950;
+}
+aside .disclosure span:last-child{color:var(--button-ink)}
+.backup-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#backup-dialog .backup-heading button{padding:6px 10px}
+.backup-options{display:grid;gap:12px;margin-top:17px}
+.backup-options>div{padding:12px;border:1px solid var(--line);border-radius:10px}
+.backup-options button{width:100%;text-align:left}
+.backup-options p{font-size:14px}
 </style>
 </head>
 <body>
@@ -111,15 +142,6 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
         <span id="google-label">Continue with Google</span>
       </button>
       <p id="login-message" class="login-message" role="status">Connecting to Firebase…</p>
-      <details id="migration">
-        <summary>Already have a Placement Ledger account?</summary>
-        <p>Use your existing email and password once, then connect Google to keep your saved campaigns.</p>
-        <form id="cloud-form">
-          <label>Email<input name="email" type="email" autocomplete="username" required></label>
-          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-          <button class="primary" type="submit">Verify existing account</button>
-        </form>
-      </details>
       <button id="switch-account" class="switch-account" type="button" hidden>Use a different account</button>
     </div>
   </div>
@@ -128,11 +150,9 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
 <header><div class="brand"><span class="mark" aria-hidden="true">▥</span> Placement Ledger</div><small>Amazon Ads · Weekly tracker</small><div class="cloud-bar" aria-label="Cloud storage">
 <span id="cloud-status" role="status">Browser storage</span>
 <button id="cloud-account" type="button" hidden>Sign in</button>
-<button id="cloud-migrate" type="button" hidden>Copy browser data</button>
 <button id="cloud-retry" type="button" hidden>Retry sync</button>
 <button id="cloud-reload" type="button" hidden>Load cloud copy</button>
-<button id="data-backup" type="button">Backup JSON</button>
-<button id="data-restore" type="button">Restore backup</button>
+<button id="data-options" type="button" aria-haspopup="dialog">Backup &amp; restore</button>
 <input id="data-file" type="file" accept=".json,application/json">
 </div></header>
 <div class="layout">
@@ -140,11 +160,20 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
 <main id="workspace"></main>
 </div>
 </div>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+  <div class="backup-heading">
+    <h2 id="backup-title">Backup &amp; restore</h2>
+    <form method="dialog"><button type="submit">Close</button></form>
+  </div>
+  <div class="backup-options">
+    <div><button id="data-backup" type="button">Backup JSON</button><p>Download a copy of your workspace.</p></div>
+    <div><button id="data-restore" type="button">Restore backup</button><p>Choose a JSON backup to replace your workspace.</p></div>
+  </div>
+</dialog>
 <dialog id="dialog" aria-labelledby="dialog-title"><form id="form"><h2 id="dialog-title"></h2><div id="fields"></div><p id="error" class="error" role="alert"></p><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit"></button></div></form></dialog>
 <template id="table-template"><section class="week panel"><div class="date"><span class="overline">Week range</span><strong></strong></div><div class="scroll" tabindex="0" role="region"><table><thead><tr></tr></thead><tbody></tbody></table></div></section></template>
 <script>
 'use strict';
-const key = 'placement-ledger-v1';
 const byId = id => document.getElementById(id);
 const placements = ['Top of search (first page)', 'Rest of search', 'Product pages'];
 const performance = [
@@ -159,12 +188,7 @@ const metrics = [
   ['sales', 'Sales', 'any'], ['acos', 'ACOS (%)', 'any'], ['roas', 'ROAS', 'any']
 ];
 let data = { products: [], selection: [] };
-let storageError = false;
 let cloudStorage = null;
-try {
-  const saved = localStorage.getItem(key);
-  if (saved) data = JSON.parse(saved);
-} catch { storageError = true; }
 
 const dialog = byId('dialog');
 const form = byId('form');
@@ -184,12 +208,8 @@ function button(label, action, className) {
   return node;
 }
 function save() {
-  try {
-    if (cloudStorage) return cloudStorage.save();
-    if (storageError) throw new Error('Storage unavailable');
-    localStorage.setItem(key, JSON.stringify(data));
-    return true;
-  } catch { return false; }
+  try { return cloudStorage?.save() ?? false; }
+  catch { return false; }
 }
 function showStatus(saved) {
   byId('status').textContent = saved ? 'Saved in this browser' : 'Changes could not be saved. Browser storage may be blocked or full.';
@@ -778,12 +798,17 @@ function render() {
     }
     updatePerformance(campaign);
   }
-  const status = element('div', storageError ? 'Browser storage is unavailable.' : 'Data stays in this browser.', 'status muted');
+  const status = element('div', 'Changes sync to Firebase when you are signed in.', 'status muted');
   status.id = 'status';
   status.setAttribute('role', 'status');
   main.append(status);
 }
 byId('new-product').onclick = createProduct;
+const backupDialog = byId('backup-dialog');
+byId('data-options').onclick = () => backupDialog.showModal();
+for (const action of ['data-backup', 'data-restore']) {
+  byId(action).addEventListener('click', () => backupDialog.close());
+}
 window.placementLedger = {
   getData: () => data,
   useData(next, storage = null) {
