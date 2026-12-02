@@ -10,7 +10,6 @@ const retry = id('cloud-retry');
 const reload = id('cloud-reload');
 const restore = id('data-restore');
 const picker = id('data-file');
-const dialog = id('cloud-dialog');
 const login = id('cloud-form');
 const encoder = new TextEncoder();
 const payloadLimit = 950 * 1024;
@@ -63,7 +62,7 @@ picker.onchange = async () => {
   const current = session;
   try {
     const next = validated(JSON.parse(await file.text()));
-    if (current !== session || restore.disabled) return;
+    if (!current || current !== session || restore.disabled) return;
     if (ledger.getData().products.length && !confirm('Replace this workspace with the backup? Download a backup first if you need to keep its current data.')) return;
     const old = ledger.getData();
     ledger.useData(next, current);
@@ -189,55 +188,123 @@ function openSession(user, db, api) {
   return current;
 }
 
+const googleButton = id('google-login');
+const switchAccount = id('switch-account');
+const migration = id('migration');
+
+function loginMessage(message, error = false) {
+  const node = id('login-message');
+  node.textContent = message;
+  node.classList.toggle('error', error);
+}
+function showWorkspace(open) {
+  id('login-screen').hidden = open;
+  id('locked-workspace').hidden = !open;
+}
+function googleError(error) {
+  const messages = {
+    'auth/popup-closed-by-user': 'The Google window was closed. You can try again.',
+    'auth/popup-blocked': 'Allow pop-ups for this site and try again.',
+    'auth/unauthorized-domain': 'Add this site’s hostname to Firebase Authentication → Settings → Authorized domains.',
+    'auth/operation-not-allowed': 'Enable Google under Firebase Authentication → Sign-in method.',
+    'auth/account-exists-with-different-credential': 'Use the existing account option below to connect Google to your saved ledger.',
+    'auth/credential-already-in-use': 'This Google account belongs to a different Firebase user. Your existing ledger has not changed.'
+  };
+  return messages[error.code] ?? 'Google sign-in failed. Try again.';
+}
 async function connect() {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) return;
+  if (!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.appId) {
+    loginMessage('The Firebase web configuration is missing.', true);
+    return;
+  }
   const cdn = 'https://www.gstatic.com/firebasejs/13.4.0/';
   try {
-    show('Connecting to Firebase…');
     const [appApi, authApi, dbApi] = await Promise.all([
       import(cdn + 'firebase-app.js'), import(cdn + 'firebase-auth.js'), import(cdn + 'firebase-firestore.js')
     ]);
     const app = appApi.initializeApp(firebaseConfig);
     const auth = authApi.getAuth(app);
     const db = dbApi.getFirestore(app);
+    const provider = new authApi.GoogleAuthProvider();
+    provider.setCustomParameters({prompt:'select_account'});
+    let activeUid;
+    const hasGoogle = user => user.providerData.some(item => item.providerId === 'google.com');
+
+    async function updateAccount(user) {
+      if (user && hasGoogle(user) && activeUid === user.uid && session) return;
+      const operation = ++generation;
+      session?.stop();
+      session = null;
+      activeUid = undefined;
+      showWorkspace(false);
+      ledger.useData({products:[], selection:[]});
+      setBusy(false);
+      const needsLink = user && !hasGoogle(user);
+      id('google-label').textContent = needsLink ? 'Connect Google account' : 'Continue with Google';
+      switchAccount.hidden = !user;
+      migration.hidden = Boolean(user);
+      if (!user || needsLink) {
+        loginMessage(needsLink ? 'Existing account verified. Connect Google to keep the same ledger.' : '');
+        googleButton.disabled = false;
+        return;
+      }
+      googleButton.disabled = true;
+      loginMessage('Opening your workspace…');
+      const current = openSession(user, db, dbApi);
+      session = current;
+      activeUid = user.uid;
+      try {
+        await current.load();
+        if (operation !== generation) return;
+        showWorkspace(true);
+      } catch {
+        if (operation !== generation) return;
+        session = null;
+        loginMessage('Your Firebase ledger could not load. Check the Firestore rules and try again.', true);
+        googleButton.disabled = false;
+        id('google-label').textContent = 'Retry opening workspace';
+      }
+    }
+    authApi.onAuthStateChanged(auth, updateAccount);
     account.hidden = false;
-    account.onclick = () => auth.currentUser ? authApi.signOut(auth).catch(() => show('Sign-out failed.')) : dialog.showModal();
-    id('cloud-cancel').onclick = () => dialog.close();
+    account.textContent = 'Sign out';
+    const signOut = () => authApi.signOut(auth).catch(() => {
+      if (session) status.textContent = 'Sign-out failed. Try again.';
+      else loginMessage('Sign-out failed. Try again.', true);
+    });
+    account.onclick = signOut;
+    switchAccount.onclick = signOut;
+
+    googleButton.onclick = async () => {
+      googleButton.disabled = true;
+      loginMessage('');
+      try {
+        const user = auth.currentUser;
+        if (user && hasGoogle(user)) await updateAccount(user);
+        else {
+          const result = user ? await authApi.linkWithPopup(user, provider) : await authApi.signInWithPopup(auth, provider);
+          await updateAccount(result.user);
+        }
+      } catch (error) {
+        loginMessage(googleError(error), true);
+        if (error.code === 'auth/account-exists-with-different-credential') migration.open = true;
+        googleButton.disabled = false;
+      }
+    };
     login.onsubmit = async event => {
       event.preventDefault();
       const fields = new FormData(login);
       const submit = login.querySelector('button.primary');
       submit.disabled = true;
-      id('cloud-error').textContent = '';
+      loginMessage('');
       try {
-        await authApi.signInWithEmailAndPassword(auth, fields.get('email'), fields.get('password'));
-        dialog.close();
+        const result = await authApi.signInWithEmailAndPassword(auth, fields.get('email'), fields.get('password'));
         login.reset();
+        await updateAccount(result.user);
       } catch {
-        id('cloud-error').textContent = 'Sign-in failed. Check your Firebase account and try again.';
+        loginMessage('Could not verify the existing account. Check your email and password.', true);
       } finally { submit.disabled = false; }
     };
-    authApi.onAuthStateChanged(auth, async user => {
-      const operation = ++generation;
-      session?.stop();
-      session = null;
-      ledger.useData(guest);
-      account.textContent = user ? 'Sign out' : 'Sign in';
-      show(user ? 'Loading Firebase…' : 'Browser storage · Sign in to sync');
-      if (!user) { setBusy(false); return; }
-      setBusy(true);
-      const current = openSession(user, db, dbApi);
-      session = current;
-      try { await current.load(); }
-      catch {
-        if (session === current) {
-          session = null;
-          show('Firebase could not load. Sign out and back in to retry.');
-        }
-      } finally {
-        if (operation === generation) setBusy(false);
-      }
-    });
     migrate.onclick = () => {
       if (!session || !guest.products.length || ledger.getData().products.length) return;
       const current = session;
@@ -254,7 +321,7 @@ async function connect() {
       catch { show('The cloud copy could not be loaded.', {conflict:true}); }
     };
   } catch {
-    show('Firebase could not connect. Browser storage is available.');
+    loginMessage('Firebase could not connect. Refresh the page to try again.', true);
   }
 }
 connect();

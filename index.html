@@ -67,9 +67,64 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
 .cloud-bar button{font-size:13px;padding:6px 9px}.cloud-bar button[hidden]{display:none}
 .cloud-bar input{display:none}#cloud-dialog input{margin-top:5px}#cloud-dialog p{overflow-wrap:anywhere}
 @media(max-width:760px){header{height:auto;min-height:70px;flex-wrap:wrap;padding-block:10px}header small{display:none}}
+[hidden]{display:none!important}
+.login-screen{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,1fr);background:#f7faf6}
+.login-hero{min-height:640px;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:32px;padding:clamp(26px,5vw,74px);background:radial-gradient(ellipse at 100% 100%,#345b43,#152f2a 55%,#132826);color:white}
+.login-copy{max-width:540px;position:relative;z-index:1;animation:login-enter .65s .08s both cubic-bezier(.22,.8,.32,1)}
+.login-copy .overline{color:#b8eea0}.login-display{color:#f1f8ef;font-size:clamp(2.7rem,5.65vw,5.15rem);font-weight:760;line-height:1;letter-spacing:-.065em;margin:.22em 0}.login-copy>p:last-child{color:#c0d6cc;max-width:360px}.login-panel{display:grid;place-items:center;padding:24px}.login-card{width:min(100%,450px);padding:clamp(24px,4.3vw,47px);background:white;border:1px solid #d7e6dc;border-radius:22px;box-shadow:0 24px 70px #17372b12;animation:login-enter .65s .18s both cubic-bezier(.22,.8,.32,1)}
+.login-card h1{margin-top:0;font-size:clamp(2rem,3.5vw,3rem);line-height:1.05;color:#17382e}.google-login{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;margin-top:25px;padding:13px 10px;border-color:#a9cbb8}.google-login:disabled{opacity:.62;cursor:wait}.login-message{font-size:14px;min-height:1.6em;color:#435e51}.login-message.error{color:#98272c}
+.login-card details{margin-top:14px;border-top:1px solid #dce8df;padding-top:16px;font-size:14px}.login-card summary{cursor:pointer;color:#156145;font-weight:650}.login-card label{display:block;font-weight:650;margin-top:10px}.login-card input{display:block;width:100%;padding:9px;margin-top:4px;border:1px solid #c5d3c9;border-radius:7px}.login-card form button,.switch-account{margin-top:14px}
+.login-visual{height:136px;position:relative;pointer-events:none}.login-meter{height:100%;max-width:420px;display:flex;align-items:end;gap:10px;border-bottom:1px solid #adcfb783;position:relative;z-index:1}.login-meter i{background:linear-gradient(#c7f2a5,#549877);border-radius:7px 7px 0 0;flex:1;height:var(--bar);transform-origin:bottom;animation:meter-grow .65s var(--delay) both cubic-bezier(.2,.75,.25,1)}
+.login-meter i:nth-child(1){--bar:26%;--delay:.18s}.login-meter i:nth-child(2){--bar:40%;--delay:.24s}.login-meter i:nth-child(3){--bar:35%;--delay:.30s}.login-meter i:nth-child(4){--bar:57%;--delay:.36s}.login-meter i:nth-child(5){--bar:49%;--delay:.42s}.login-meter i:nth-child(6){--bar:71%;--delay:.48s}.login-meter i:nth-child(7){--bar:65%;--delay:.54s}.login-meter i:nth-child(8){--bar:91%;--delay:.60s}
+.login-orbit{position:absolute;width:440px;aspect-ratio:1;border-radius:50%;border:1px solid #b3e8ba27;box-shadow:0 0 0 44px #b3e8ba16,0 0 0 90px #b3e8ba0a;right:-160px;bottom:-260px;animation:login-drift 9s ease-in-out infinite alternate}
+@keyframes login-enter{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}@keyframes meter-grow{from{opacity:0;transform:scaleY(.1)}to{opacity:.8;transform:scaleY(1)}}@keyframes login-drift{to{transform:translate(-24px,-30px) scale(1.12)}}
+.nav-row{grid-template-columns:minmax(0,1fr) 32px 32px;gap:2px}.delete-entry:hover,.delete-entry:focus-visible{background:#653a3c!important;color:#ffe6e4!important;border-color:#855357!important}
+@media(max-width:750px){.login-screen{grid-template-columns:minmax(0,1fr)}.login-hero{min-height:auto;gap:20px;padding:24px}.login-display{font-size:2.3rem}.login-copy p:last-child{margin:0}.login-visual{height:58px}.login-panel{padding:22px 16px 32px}}
+@media(prefers-reduced-motion:reduce){.login-card,.login-copy,.login-meter i,.login-orbit{animation:none}}
 </style>
 </head>
 <body>
+<section class="login-screen" id="login-screen" aria-labelledby="login-heading">
+  <div class="login-hero">
+    <div class="brand"><span class="mark" aria-hidden="true">▥</span> Placement Ledger</div>
+    <div class="login-copy">
+      <p class="overline">Amazon Ads</p>
+      <p class="login-display">Track every<br>campaign week.</p>
+      <p>Review placement performance and keep your campaign history in one workspace.</p>
+    </div>
+    <div class="login-visual" aria-hidden="true">
+      <div class="login-meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="login-orbit"></div>
+    </div>
+  </div>
+  <div class="login-panel">
+    <div class="login-card">
+      <h1 id="login-heading">Sign in to<br>Placement Ledger</h1>
+      <p>Use your Google account to open your workspace.</p>
+      <button id="google-login" type="button" class="google-login" disabled>
+        <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20">
+          <path fill="#4285f4" d="M44 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11.2a9.6 9.6 0 0 1-4.1 6.3v5.2h6.7c4-3.7 6.2-9.1 6.2-15.2z"/>
+          <path fill="#34a853" d="M24 45c5.7 0 10.5-1.9 13.8-5.3l-6.7-5.2a12.8 12.8 0 0 1-18.9-6.7H5.3v5.4A21 21 0 0 0 24 45z"/>
+          <path fill="#fbbc05" d="M12.2 27.8a12.6 12.6 0 0 1 0-7.6v-5.4H5.3a21 21 0 0 0 0 18.4z"/>
+          <path fill="#ea4335" d="M24 11.3c3.1 0 5.8 1 7.9 3.1l5.9-5.9A20 20 0 0 0 24 3 21 21 0 0 0 5.3 14.8l6.9 5.4A12.6 12.6 0 0 1 24 11.3z"/>
+        </svg>
+        <span id="google-label">Continue with Google</span>
+      </button>
+      <p id="login-message" class="login-message" role="status">Connecting to Firebase…</p>
+      <details id="migration">
+        <summary>Already have a Placement Ledger account?</summary>
+        <p>Use your existing email and password once, then connect Google to keep your saved campaigns.</p>
+        <form id="cloud-form">
+          <label>Email<input name="email" type="email" autocomplete="username" required></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">Verify existing account</button>
+        </form>
+      </details>
+      <button id="switch-account" class="switch-account" type="button" hidden>Use a different account</button>
+    </div>
+  </div>
+</section>
+<div id="locked-workspace" hidden>
 <header><div class="brand"><span class="mark" aria-hidden="true">▥</span> Placement Ledger</div><small>Amazon Ads · Weekly tracker</small><div class="cloud-bar" aria-label="Cloud storage">
 <span id="cloud-status" role="status">Browser storage</span>
 <button id="cloud-account" type="button" hidden>Sign in</button>
@@ -84,13 +139,7 @@ main{padding-top:28px}.mast{background:#fff;position:relative;border-radius:18px
 <aside><div class="overline">Product portfolios</div><button id="new-product" class="wide primary" type="button">+ Add new product</button><nav id="nav" aria-label="Product portfolios and campaigns"></nav></aside>
 <main id="workspace"></main>
 </div>
-<dialog id="cloud-dialog" aria-labelledby="cloud-title"><form id="cloud-form">
-<h2 id="cloud-title">Sign in to Placement Ledger</h2>
-<label>Email<input name="email" type="email" autocomplete="username" required></label>
-<label>Password<input name="password" type="password" autocomplete="current-password" required></label>
-<p id="cloud-error" class="error" role="alert"></p>
-<div class="actions"><button type="button" id="cloud-cancel">Cancel</button><button class="primary">Sign in</button></div>
-</form></dialog>
+</div>
 <dialog id="dialog" aria-labelledby="dialog-title"><form id="form"><h2 id="dialog-title"></h2><div id="fields"></div><p id="error" class="error" role="alert"></p><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary" id="submit"></button></div></form></dialog>
 <template id="table-template"><section class="week panel"><div class="date"><span class="overline">Week range</span><strong></strong></div><div class="scroll" tabindex="0" role="region"><table><thead><tr></tr></thead><tbody></tbody></table></div></section></template>
 <script>
@@ -608,6 +657,40 @@ async function downloadPortfolio(product, control) {
     control.disabled = false;
   }
 }
+function deleteButton(entry, kind, action) {
+  const control = button('', action, 'rename delete-entry');
+  control.title = 'Delete ' + kind + ' ' + entry.name;
+  control.setAttribute('aria-label', control.title);
+  control.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6m4-6v6"/></svg>';
+  return control;
+}
+function deleteEntry(productIndex, campaignIndex) {
+  const product = data.products[productIndex];
+  const isProduct = campaignIndex === undefined;
+  const entries = isProduct ? data.products : product.campaigns;
+  const index = isProduct ? productIndex : campaignIndex;
+  const entry = entries[index];
+  const scope = isProduct ? 'the product and all of its campaigns and weeks' : 'the campaign and all of its weeks';
+  if (!confirm('Delete “' + entry.name + '”? This permanently removes ' + scope + '.')) return;
+  const oldSelection = data.selection;
+  const [selectedProduct, selectedCampaign] = oldSelection;
+  entries.splice(index, 1);
+  if (isProduct) {
+    if (selectedProduct === index) {
+      data.selection = entries.length ? [Math.min(index, entries.length - 1), null] : [];
+    } else if (selectedProduct > index) data.selection = [selectedProduct - 1, selectedCampaign];
+  } else if (selectedProduct === productIndex) {
+    if (selectedCampaign === index) data.selection = [productIndex, null];
+    else if (selectedCampaign > index) data.selection = [productIndex, selectedCampaign - 1];
+  }
+  const saved = save();
+  if (!saved) {
+    entries.splice(index, 0, entry);
+    data.selection = oldSelection;
+  }
+  render();
+  showStatus(saved);
+}
 function render() {
   const [productIndex, campaignIndex] = data.selection;
   const product = data.products[productIndex];
@@ -638,14 +721,16 @@ function render() {
     }
     updateDisclosure();
     const productRow = element('div', undefined, 'nav-row');
-    productRow.append(toggle, renameButton(item, 'product'));
+    productRow.append(toggle, renameButton(item, 'product'),
+      deleteButton(item, 'product', () => deleteEntry(index)));
     nav.append(productRow);
     item.campaigns.forEach((entry, position) => {
       const selected = active && position === campaignIndex;
       const link = button(entry.name, () => select(index, position), 'nav' + (selected ? ' current' : ''));
       if (selected) link.setAttribute('aria-current', 'true');
       const campaignRow = element('div', undefined, 'nav-row');
-      campaignRow.append(link, renameButton(entry, 'campaign'));
+      campaignRow.append(link, renameButton(entry, 'campaign'),
+        deleteButton(entry, 'campaign', () => deleteEntry(index, position)));
       sub.append(campaignRow);
     });
     sub.append(button('+ Add campaign', () => createCampaign(item, index), 'nav'));
@@ -708,7 +793,6 @@ window.placementLedger = {
   },
   save
 };
-render();
 </script>
 <script type="module" src="./cloud.js"></script>
 </body>
