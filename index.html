@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Placement Ledger | Amazon Ads</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%23c7f2a5'/%3E%3Cpath d='M12 34V22h6v12zm9 0V16h6v18zm9 0V11h6v23z' fill='%23153228'/%3E%3C/svg%3E">
 <style>
 :root{font-family:system-ui,sans-serif;color:#172822;background:#f5f7f4;--green:#175b42;--line:#dfe7e0;--muted:#52645a}*{box-sizing:border-box}body{margin:0}header{height:72px;padding:0 32px;background:#172f26;color:white;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700}.mark{background:#c9f1da;color:#16382a;border-radius:10px;padding:7px 10px}header small{color:#c6d9ce}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 72px)}aside{padding:26px 18px;border-right:1px solid var(--line);background:#fff}main{padding:34px clamp(16px,3vw,42px);min-width:0}.overline{font-size:13px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.045em;margin:8px 0}h2{font-size:19px;margin:0}.muted,p{color:var(--muted)}p{line-height:1.55;margin:8px 0 0}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;color:#18352a;padding:9px 13px;font-weight:650}button:hover{background:#eaf3ed}button.primary{background:var(--green);color:white;border-color:var(--green)}button.primary:hover{background:#10462f}button:focus-visible,input:focus-visible{outline:2px solid #288464;outline-offset:2px}.wide{width:100%;margin:12px 0}.nav{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}.current{background:#e5f2e9;border-color:#bed9c9}.sub{padding-left:16px;margin-bottom:14px}.sub button{font-size:14px}.mast,.history,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.mast,.history{justify-content:space-between}.history{margin:28px 0 14px}.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #182f2410;overflow:hidden;margin-bottom:16px}.empty{padding:32px;margin-top:25px}.week{display:grid;grid-template-columns:155px minmax(0,1fr)}.date{background:#eaf2ec;padding:19px;border-right:1px solid var(--line)}.date strong{display:block;margin-top:8px;font-size:17px}.scroll{overflow:auto}.scroll:focus-visible{outline:2px solid #288464;outline-offset:-2px}table{width:100%;min-width:1160px;border-collapse:collapse;text-align:left}th,td{padding:10px 8px;border-bottom:1px solid #ecf0ed}thead th{background:#f9fbf9;color:#43564b;font-size:14px;white-space:nowrap}tbody th{font-size:14px;min-width:137px;padding-left:14px}tbody tr:last-child>*{border-bottom:0}td input{width:100%;min-width:72px;max-width:115px;border:1px solid #dce5de;border-radius:6px;padding:7px 5px;color:#20372b;background:white;font-variant-numeric:tabular-nums}td input.up{background:#ffeded;color:#a31823;border-color:#e19ba2;font-weight:750}.legend{font-size:14px;color:#8b262d}.status{margin-top:12px;font-size:14px;min-height:24px}dialog{width:min(440px,calc(100% - 30px));padding:24px;border:1px solid var(--line);border-radius:16px;color:inherit;box-shadow:0 20px 80px #10221944}dialog::backdrop{background:#122a21a0}dialog label{display:block;margin-top:14px;font-weight:650}dialog input{display:block;width:100%;padding:9px;margin-top:4px;border:1px solid #c5d3c9;border-radius:7px}dialog .actions{justify-content:flex-end;margin-top:18px}.error{color:#a31823} @media(max-width:700px){header{padding:0 16px}header small{display:none}.layout{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--line);padding:16px}main{padding-top:24px}.week{grid-template-columns:minmax(0,1fr)}.date{border-right:0;border-bottom:1px solid var(--line)}}
 .nav-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;align-items:center}
@@ -112,6 +113,16 @@ aside .disclosure span:last-child{color:var(--button-ink)}
 .backup-options>div{padding:12px;border:1px solid var(--line);border-radius:10px}
 .backup-options button{width:100%;text-align:left}
 .backup-options p{font-size:14px}
+
+.layout{transition:grid-template-columns .25s ease}
+.layout.sidebar-collapsed{grid-template-columns:58px minmax(0,1fr)}
+.layout aside{min-width:0;overflow:hidden}
+.sidebar-toggle{display:block;margin:0 0 12px auto;padding:4px 9px;min-width:30px}
+.sidebar-collapsed aside{padding-inline:10px}
+.sidebar-collapsed .sidebar-toggle{margin-inline:auto}
+td .adjustment-note{min-width:195px;max-width:none}
+@media(max-width:760px){.layout.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}.sidebar-collapsed .sidebar-toggle{margin:0}}
+@media(prefers-reduced-motion:reduce){.layout{transition:none}}
 </style>
 </head>
 <body>
@@ -156,7 +167,7 @@ aside .disclosure span:last-child{color:var(--button-ink)}
 <input id="data-file" type="file" accept=".json,application/json">
 </div></header>
 <div class="layout">
-<aside><div class="overline">Product portfolios</div><button id="new-product" class="wide primary" type="button">+ Add new product</button><nav id="nav" aria-label="Product portfolios and campaigns"></nav></aside>
+<aside><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar-content" aria-label="Collapse sidebar">‹</button><div id="sidebar-content"><div class="overline">Product portfolios</div><button id="new-product" class="wide primary" type="button">+ Add new product</button><nav id="nav" aria-label="Product portfolios and campaigns"></nav></div></aside>
 <main id="workspace"></main>
 </div>
 </div>
@@ -180,6 +191,7 @@ const performance = [
   ['cvr', 'CVR'], ['ratio', 'Click to order ratio'], ['cpa', 'CPA'],
   ['maxCpa', 'Max. CPA', 'any'], ['maxCpc', 'Max. CPC']
 ];
+const notesColumn = ['adjustmentNote', 'Adjustment', 'text'];
 const metrics = [
   ['bid', 'Bid', '0.01'], ['adjustment', 'Bid adjustment (%)', 'any'],
   ['impressions', 'Impressions', '1'], ['clicks', 'Clicks', '1'],
@@ -447,7 +459,8 @@ function addImportControl(card, week, range) {
       week.rows = incoming.map((row, index) => ({
         ...row,
         bid: previousRows[index].bid ?? '',
-        maxCpa: previousRows[index].maxCpa ?? ''
+        maxCpa: previousRows[index].maxCpa ?? '',
+        adjustmentNote: previousRows[index].adjustmentNote ?? ''
       }));
       if (!save()) {
         week.rows = previousRows;
@@ -469,7 +482,7 @@ function weeklyTable(campaign, week, index) {
   card.querySelector('strong').textContent = range;
   addImportControl(card, week, range);
   card.querySelector('.scroll').setAttribute('aria-label', 'Placement metrics for ' + range);
-  for (const title of ['Placement name', ...[...performance, ...metrics].map(metric => metric[1])]) {
+  for (const title of ['Placement name', ...[...performance, ...metrics, notesColumn].map(metric => metric[1])]) {
     const th = element('th', title);
     th.scope = 'col';
     card.querySelector('thead tr').append(th);
@@ -479,7 +492,7 @@ function weeklyTable(campaign, week, index) {
     const th = element('th', placement);
     th.scope = 'row';
     tr.append(th);
-    for (const [id, label, step] of [...performance, ...metrics]) {
+    for (const [id, label, step] of [...performance, ...metrics, notesColumn]) {
       const td = element('td');
       const accessibleLabel = placement + ', ' + label + ', ' + range;
       const tracking = { week: index, row, metric: id, label: accessibleLabel };
@@ -494,7 +507,11 @@ function weeklyTable(campaign, week, index) {
       }
       const input = element('input');
       const percentage = id === 'acos' || id === 'ctr';
-      if (percentage) {
+      if (id === 'adjustmentNote') {
+        input.type = 'text';
+        input.maxLength = 500;
+        input.className = 'adjustment-note';
+      } else if (percentage) {
         input.type = 'text';
         input.inputMode = 'decimal';
       } else {
@@ -757,7 +774,7 @@ function render() {
     if (!active) {
       const exportButton = button('Download portfolio PDF', () => downloadPortfolio(item, exportButton), 'nav');
       exportButton.setAttribute('aria-label', 'Download portfolio PDF for ' + item.name);
-      sub.append(exportButton);
+      sub.append(exportButton, button('Download portfolio Excel', () => downloadWorkbook(item), 'nav'));
     }
     nav.append(fold);
   });
@@ -771,7 +788,7 @@ function render() {
   if (product) {
     const actions = element('div', undefined, 'actions');
     const exportButton = button('Download portfolio PDF', () => downloadPortfolio(product, exportButton), 'export-button');
-    actions.append(exportButton);
+    actions.append(exportButton, button('Download portfolio Excel', () => downloadWorkbook(product), 'export-button'));
     if (campaign) actions.append(button('+ Add week', () => addWeek(campaign), 'primary'));
     else actions.append(button('+ Add campaign', () => createCampaign(product, productIndex), 'primary'));
     mast.append(actions);
@@ -804,6 +821,14 @@ function render() {
   main.append(status);
 }
 byId('new-product').onclick = createProduct;
+const sidebarToggle = byId('sidebar-toggle');
+sidebarToggle.onclick = () => {
+  const collapsed = sidebarToggle.closest('.layout').classList.toggle('sidebar-collapsed');
+  byId('sidebar-content').hidden = collapsed;
+  sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+  sidebarToggle.setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
+  sidebarToggle.textContent = collapsed ? '›' : '‹';
+};
 const backupDialog = byId('backup-dialog');
 byId('data-options').onclick = () => backupDialog.showModal();
 for (const action of ['data-backup', 'data-restore']) {
@@ -819,8 +844,9 @@ window.placementLedger = {
   save
 };
 </script>
+<script src="./excel.js?v=20261203"></script>
 <script type="module">
-import('./cloud.js?v=20261202-backup').catch(error => {
+import('./cloud.js?v=20261203-excel').catch(error => {
   console.error('Placement Ledger module load failed', error);
   const message = document.getElementById('login-message');
   message.textContent = 'Could not load the site files. Check that cloud.js and firebase-config.js are on the published branch.';

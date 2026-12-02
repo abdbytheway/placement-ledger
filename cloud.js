@@ -25,8 +25,8 @@ function validated(value) {
         validDate(week?.start) && validDate(week.end) && week.start <= week.end &&
         Array.isArray(week.rows) && week.rows.length === 3 && week.rows.every(row =>
           row && typeof row === 'object' && !Array.isArray(row) && Object.entries(row).every(([field, number]) =>
-            fields.has(field) && typeof number === 'string' &&
-            (number === '' || (Number.isFinite(Number(number)) && Number(number) >= 0)))))))) {
+            typeof number === 'string' && (field === 'adjustmentNote' ? number.length <= 500 :
+            fields.has(field) && (number === '' || (Number.isFinite(Number(number)) && Number(number) >= 0))))))))) {
     throw new Error('Choose a valid Placement Ledger backup.');
   }
   const products = structuredClone(value.products);
