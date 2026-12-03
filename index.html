@@ -771,11 +771,6 @@ function render() {
       sub.append(campaignRow);
     });
     sub.append(button('+ Add campaign', () => createCampaign(item, index), 'nav'));
-    if (!active) {
-      const exportButton = button('Download portfolio PDF', () => downloadPortfolio(item, exportButton), 'nav');
-      exportButton.setAttribute('aria-label', 'Download portfolio PDF for ' + item.name);
-      sub.append(exportButton, button('Download portfolio Excel', () => downloadWorkbook(item), 'nav'));
-    }
     nav.append(fold);
   });
   const main = byId('workspace');
